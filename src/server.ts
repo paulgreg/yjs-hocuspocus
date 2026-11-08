@@ -3,7 +3,7 @@ import { cors } from 'hono/cors'
 import { WebSocketServer } from 'ws'
 import { serve, upgradeWebSocket } from '@hono/node-server'
 import { Hocuspocus } from '@hocuspocus/server'
-import { SQLite } from '@hocuspocus/extension-sqlite'
+import { SQLite } from './extensions/sqlite.js'
 import { Logger } from '@hocuspocus/extension-logger'
 import { backupAllDocs } from './extensions/backup.js'
 import {

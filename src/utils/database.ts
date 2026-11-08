@@ -1,10 +1,7 @@
 import { Hocuspocus, Extension } from '@hocuspocus/server'
-import { SQLite } from '@hocuspocus/extension-sqlite'
+import { SQLite } from '../extensions/sqlite.js'
 import * as Y from 'yjs'
-import type {
-  Database as BetterSqlite3Database,
-  RunResult,
-} from 'better-sqlite3'
+import type { DatabaseSync } from 'node:sqlite'
 
 /**
  * Database document schema based on the actual SQLite schema:
@@ -16,14 +13,14 @@ export interface DocumentRecord {
 }
 
 /**
- * Get the BetterSqlite3 database connection from the Hocuspocus instance
+ * Get the SQLite database connection from the Hocuspocus instance
  * @param hocuspocus Hocuspocus instance
- * @returns BetterSqlite3 Database instance
+ * @returns node:sqlite DatabaseSync instance
  * @throws Error if SQLite extension is not properly configured
  */
 export function getDatabaseConnection(
   hocuspocus: Hocuspocus
-): BetterSqlite3Database {
+): DatabaseSync {
   // Get the SQLite extension instance from configuration
   const sqliteExtension = hocuspocus.configuration.extensions.find(
     (ext: Extension) => ext instanceof SQLite
@@ -60,7 +57,7 @@ export async function getDocumentNames(
 
   try {
     // Use generic typing for the query result
-    const rows = db.prepare<[string?], { name: string }>(query).all(...params)
+    const rows = db.prepare(query).all(...params) as { name: string }[]
     return rows.map((row) => row.name)
   } catch (error) {
     console.error('Database query error:', error)
@@ -81,9 +78,9 @@ export async function deleteDocument(
   const db = getDatabaseConnection(hocuspocus)
 
   try {
-    // Use transaction for atomic operation with proper typing
+    // A single DELETE statement is atomic
     const result = db
-      .prepare<[string], RunResult>('DELETE FROM documents WHERE name = ?')
+      .prepare('DELETE FROM documents WHERE name = ?')
       .run(name)
     return result.changes > 0
   } catch (error) {
@@ -107,10 +104,8 @@ export async function isDocumentEmpty(
   try {
     // Use generic typing for the query result
     const row = db
-      .prepare<[string], DocumentRecord | undefined>(
-        'SELECT data FROM documents WHERE name = ?'
-      )
-      .get(docName)
+      .prepare('SELECT data FROM documents WHERE name = ?')
+      .get(docName) as DocumentRecord | undefined
 
     if (!row?.data) {
       throw new Error(`Document ${docName} not found in database`)
@@ -140,10 +135,8 @@ export async function loadDocumentFromDb(
   try {
     // Use generic typing for the query result
     const row = db
-      .prepare<[string], DocumentRecord | undefined>(
-        'SELECT data FROM documents WHERE name = ?'
-      )
-      .get(docName)
+      .prepare('SELECT data FROM documents WHERE name = ?')
+      .get(docName) as DocumentRecord | undefined
 
     if (!row?.data) {
       throw new Error(`Document ${docName} not found in database`)
@@ -172,10 +165,8 @@ export async function documentExists(
 
   try {
     const row = db
-      .prepare<[string], { count: number }>(
-        'SELECT COUNT(*) as count FROM documents WHERE name = ?'
-      )
-      .get(docName)
+      .prepare('SELECT COUNT(*) as count FROM documents WHERE name = ?')
+      .get(docName) as { count: number } | undefined
     return (row?.count ?? 0) > 0
   } catch (error) {
     console.error(`Failed to check if document ${docName} exists:`, error)
