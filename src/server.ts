@@ -130,7 +130,7 @@ app.get('/api/del', verifyAuth, async (c) => {
 const wss = new WebSocketServer({ noServer: true })
 
 console.log(`HopusPocus running at http://127.0.0.1:${port}/`)
-serve(
+const server = serve(
   {
     fetch: app.fetch,
     websocket: { server: wss },
@@ -145,6 +145,8 @@ serve(
   }
 )
 
+let backupTimer: ReturnType<typeof setInterval> | undefined
+
 if (backupDir && backupInterval) {
   const secBackupInterval = Number.parseInt(backupInterval, 10)
   if (!Number.isInteger(secBackupInterval))
@@ -153,8 +155,32 @@ if (backupDir && backupInterval) {
   console.info(
     `backing up documents to "${backupDir}" each ${secBackupInterval} sec`
   )
-  setInterval(async () => {
+  backupTimer = setInterval(async () => {
     await cleanupUnusedEmptyDocuments(hocuspocus)
     await backupAllDocs(hocuspocus, backupDir)
   }, secBackupInterval * 1000)
 }
+
+// Graceful shutdown: stop accepting new connections, flush pending debounced
+// document changes to SQLite (Hocuspocus.destroy()), then exit.
+let shuttingDown = false
+const shutdown = async (signal: NodeJS.Signals) => {
+  if (shuttingDown) process.exit(0)
+  shuttingDown = true
+
+  console.log(`\n${signal} received, shutting down…`)
+  if (backupTimer) clearInterval(backupTimer)
+  server.close()
+  wss.close()
+
+  try {
+    await hocuspocus.destroy()
+  } catch (error) {
+    console.error('Failed to store documents during shutdown:', error)
+  }
+
+  process.exit(0)
+}
+
+process.on('SIGTERM', () => void shutdown('SIGTERM'))
+process.on('SIGINT', () => void shutdown('SIGINT'))
