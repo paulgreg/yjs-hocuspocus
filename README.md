@@ -15,7 +15,7 @@ Example :
 
 ## configuration
 
-`mkdir data exports`
+`mkdir data export`
 
 then
 
@@ -34,7 +34,7 @@ dry runs. Stop the running server first: a debounced save from a live
 document could overwrite what the script just wrote.
 
  - `npm run export` — one-shot JSON export of all non-empty documents to
-   `EXPORT_DIR` (default `./exports`)
+   `EXPORT_DIR` (default `./export`)
  - `npm run cleanup-legacy` — one-shot syncpad legacy cleanup: empties the
    Quill-era `texts` Y Array of every `sp:*` document whose migration to
    `contents` is complete. Pads not yet migrated are listed and skipped.

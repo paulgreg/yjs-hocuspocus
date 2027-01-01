@@ -12,7 +12,7 @@ const DB_PATH = process.env.DB_PATH ?? './data/hocuspocus.db'
  * EXPORT_INTERVAL timer); this script makes the one-shot export real.
  */
 const main = async (): Promise<void> => {
-  const exportDir = process.env.EXPORT_DIR ?? './exports'
+  const exportDir = process.env.EXPORT_DIR ?? './export'
 
   // Bare instance: no listen, the SQLite extension opens the connection
   // in onConfigure — dispatched by the constructor as an un-awaited
