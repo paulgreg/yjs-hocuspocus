@@ -5,7 +5,7 @@ import { serve, upgradeWebSocket } from '@hono/node-server'
 import { Hocuspocus } from '@hocuspocus/server'
 import { SQLite } from './extensions/sqlite.js'
 import { Logger } from '@hocuspocus/extension-logger'
-import { backupAllDocs } from './extensions/backup.js'
+import { exportAllDocs } from './extensions/exports.js'
 import {
   getDocumentNames,
   deleteDocument,
@@ -16,8 +16,8 @@ import 'dotenv/config'
 const port = process.env.PORT
 const origin = process.env.ORIGIN
 const secret = process.env.SECRET
-const backupDir = process.env.BACKUP_DIR
-const backupInterval = process.env.BACKUP_INTERVAL
+const exportDir = process.env.EXPORT_DIR
+const exportInterval = process.env.EXPORT_INTERVAL
 
 if (!port) throw new Error('Missing PORT')
 if (!origin) throw new Error('Missing ORIGIN')
@@ -145,20 +145,20 @@ const server = serve(
   }
 )
 
-let backupTimer: ReturnType<typeof setInterval> | undefined
+let exportTimer: ReturnType<typeof setInterval> | undefined
 
-if (backupDir && backupInterval) {
-  const secBackupInterval = Number.parseInt(backupInterval, 10)
-  if (!Number.isInteger(secBackupInterval))
-    throw new Error('BACKUP_INTERVAL_MS is not an integer')
+if (exportDir && exportInterval) {
+  const secExportInterval = Number.parseInt(exportInterval, 10)
+  if (!Number.isInteger(secExportInterval))
+    throw new Error('EXPORT_INTERVAL is not an integer')
 
   console.info(
-    `backing up documents to "${backupDir}" each ${secBackupInterval} sec`
+    `exporting documents to "${exportDir}" each ${secExportInterval} sec`
   )
-  backupTimer = setInterval(async () => {
+  exportTimer = setInterval(async () => {
     await cleanupUnusedEmptyDocuments(hocuspocus)
-    await backupAllDocs(hocuspocus, backupDir)
-  }, secBackupInterval * 1000)
+    await exportAllDocs(hocuspocus, exportDir)
+  }, secExportInterval * 1000)
 }
 
 // Graceful shutdown: stop accepting new connections, flush pending debounced
@@ -169,7 +169,7 @@ const shutdown = async (signal: NodeJS.Signals) => {
   shuttingDown = true
 
   console.log(`\n${signal} received, shutting down…`)
-  if (backupTimer) clearInterval(backupTimer)
+  if (exportTimer) clearInterval(exportTimer)
   server.close()
   wss.close()
 

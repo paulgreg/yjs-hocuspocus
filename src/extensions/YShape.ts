@@ -19,11 +19,10 @@ export function guessType (abstractType: any): any {
   if (abstractType._length > 0) {
     const firstItem = abstractType._first
     if (!firstItem) {
-      console.error(
-        'The length is greater than 0 but _first is not set',
-        abstractType
-      )
-      return Y.AbstractType
+      // All items are deleted: the root still contains tombstones, but no
+      // live content from which to infer its type. This happens to the
+      // legacy `texts` array after cleanup-legacy empties it.
+      return Y.Array
     }
 
     // Try distinguish between Y.Text and Y.Array
@@ -36,7 +35,11 @@ export function guessType (abstractType: any): any {
     }
     return Y.Array
   }
-  return Y.AbstractType
+
+  // Roots loaded from an update are initially AbstractType instances. An
+  // empty root has no content to inspect, so default to Y.Array and let
+  // Doc.get re-wrap it instead of failing the export.
+  return Y.Array
 }
 
 export function getYTypeName (value: any): string {

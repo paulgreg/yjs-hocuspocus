@@ -17,39 +17,38 @@ export function encodeFileName(fileName: string): string {
 }
 
 export async function saveJsonToFile(
-  backupDir: string,
+  exportDir: string,
   docName: string,
   json: any
 ): Promise<void> {
-  await fs.mkdir(backupDir, { recursive: true })
+  await fs.mkdir(exportDir, { recursive: true })
   const fileName = encodeFileName(docName)
-  const filePath = path.join(backupDir, `${fileName}.json`)
+  const filePath = path.join(exportDir, `${fileName}.json`)
   const jsonString = JSON.stringify(json, null, 2)
   await fs.writeFile(filePath, jsonString, 'utf-8')
-  console.log(`Backed up ${fileName} to ${filePath}`)
+  console.log(`Exported ${fileName} to ${filePath}`)
 }
 
 /**
- * Backup all non-empty documents to JSON files
+ * Export all non-empty documents to JSON files
  * @param hocuspocus Hocuspocus instance
- * @param backupDir Directory to save backup files
- * @param cleanupEmptyDocs Whether to cleanup unused empty documents before backup (default: true)
+ * @param exportDir Directory to save export files
  */
-export async function backupAllDocs(
+export async function exportAllDocs(
   hocuspocus: Hocuspocus,
-  backupDir: string
+  exportDir: string
 ): Promise<void> {
-  console.log(new Date(), 'starting backup')
+  console.log(new Date(), 'starting export')
   try {
     // Step 1: Get remaining document names from database
     const docNames = await getDocumentNames(hocuspocus)
-    console.log(`📋 ${docNames.length} documents found in database for backup`)
+    console.log(`📋 ${docNames.length} documents found in database for export`)
 
     let successCount = 0
     let errorCount = 0
     let skipCount = 0
 
-    // Step 2: Backup non-empty documents
+    // Step 2: Export non-empty documents
     for (const docName of docNames) {
       try {
         // Check if document is empty and skip it
@@ -63,19 +62,19 @@ export async function backupAllDocs(
         // Load document from database
         const ydoc = await loadDocumentFromDb(hocuspocus, docName)
         const json = yShapeToJSON(ydoc)
-        await saveJsonToFile(backupDir, docName, json)
+        await saveJsonToFile(exportDir, docName, json)
         successCount++
       } catch (error) {
-        console.error(`Failed to backup document ${docName}:`, error)
+        console.error(`Failed to export document ${docName}:`, error)
         errorCount++
       }
     }
 
     console.log(
       new Date(),
-      `backup ended: ${successCount} succeeded, ${errorCount} failed, ${skipCount} empty documents skipped`
+      `export ended: ${successCount} succeeded, ${errorCount} failed, ${skipCount} empty documents skipped`
     )
   } catch (e) {
-    console.error('backup failed', e)
+    console.error('export failed', e)
   }
 }
