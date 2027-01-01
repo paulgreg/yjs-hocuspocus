@@ -28,25 +28,6 @@ then
 
 ## Scripts
 
-Both scripts open `./data/hocuspocus.db` directly by default, without starting
-the server. `npm run export` also accepts `DB_PATH` to override that path for
-dry runs. Stop the running server first: a debounced save from a live
-document could overwrite what the script just wrote.
+`npm run export` opens `./data/hocuspocus.db` directly by default, without starting the server. It also accepts `DB_PATH` to override that path for dry runs. Stop the running server first: a debounced save from a live document could overwrite what the script just wrote.
 
- - `npm run export` — one-shot JSON export of all non-empty documents to
-   `EXPORT_DIR` (default `./export`)
- - `npm run cleanup-legacy` — one-shot syncpad legacy cleanup: empties the
-   Quill-era `texts` Y Array of every `sp:*` document whose migration to
-   `contents` is complete. Pads not yet migrated are listed and skipped.
-
-### Syncpad legacy cleanup runbook
-
-1. Every device runs the Tiptap client and every legacy pad has been
-   opened once (migrated). No Quill-era client must remain: with an empty
-   `texts` it falls back to its default content.
-2. Stop the server, then run `npm run export` and/or copy
-   `data/hocuspocus.db`.
-3. Run `npm run cleanup-legacy` (from the repository root). Open any pad
-   it lists as not migrated with the new client, then re-run.
-4. Restart the server.
-
+ - `npm run export` — one-shot JSON export of all non-empty documents to `EXPORT_DIR` (default `./export`)

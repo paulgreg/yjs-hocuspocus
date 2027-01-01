@@ -20,8 +20,8 @@ export function guessType (abstractType: any): any {
     const firstItem = abstractType._first
     if (!firstItem) {
       // All items are deleted: the root still contains tombstones, but no
-      // live content from which to infer its type. This happens to the
-      // legacy `texts` array after cleanup-legacy empties it.
+      // live content from which to infer its type. This happens to emptied
+      // legacy arrays left in existing documents.
       return Y.Array
     }
 

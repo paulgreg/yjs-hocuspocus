@@ -9,8 +9,7 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
-    "export": "tsx ./src/scripts/export.ts",
-    "cleanup-legacy": "tsx ./src/scripts/cleanup-legacy.ts"
+    "export": "tsx ./src/scripts/export.ts"
   },
   "license": "MIT",
   "dependencies": {
